@@ -27,6 +27,8 @@ Chile's lithium starts as salty water that dries for a year or more in open pond
 | Exports | UN Comtrade, HS 2836.91 (lithium carbonate), Chile to the world | Monthly weight |
 | Stocks | Yahoo Finance, adjusted for dividends and splits | SQM, Albemarle (ALB), SPY, and LIT as a check |
 
+**Checked before the tests.** In 2021 SQM's wet area measured about 2,200 hectares against the 3,227 hectares of ponds in its technical report, and Albemarle's about 780 against a permit for 1,043. Wet area should be smaller, because some ponds are always drying out or being harvested.
+
 **Wet pond.** Brine absorbs shortwave infrared light and dry salt reflects it. A pixel is wet when that reflectance is below 0.08. The month's area is the median of its clear images. Months without a clear image are filled by a straight line between neighbors, up to three months.
 
 **Cloud.** White salt fools the standard cloud flag, so cloud is judged on the bare crust around the ponds. An image is used when less than 2% of that crust is flagged.
@@ -49,7 +51,7 @@ Export growth is regressed on pond growth and the usual guess.
 
 **Choice 2, the delay.** 24 months, the long end of Albemarle's current range. Delays of 6, 12 and 18 months are reported too, but cannot change the answer.
 
-**How sure it is.** The windows overlap, so the test has far fewer separate observations than months. Ordinary errors would look far too precise. Instead the pond series is slid along the calendar by every possible amount of at least 12 months, wrapping around at the end. The result has to beat at least 95% of those shifted versions.
+**How sure it is.** The windows overlap, so the test has far fewer separate observations than months. Ordinary errors would look far too precise. Instead the pond series is slid along the calendar by every possible amount of at least 12 months, wrapping around at the end. The result has to beat at least 95% of those shifted versions. The 90% range is the result minus the 95th and 5th percentiles of the shifted versions, after centering them on zero.
 
 **Forecast check.** From the point where 60 months of outcomes are known, a forecast with ponds is compared with one without, using only what was known at the time.
 
@@ -74,7 +76,7 @@ Export growth is regressed on pond growth and the usual guess.
 | **No** | The 90% range lies entirely below 0.5% a month |
 | **Can't tell** | Anything else |
 
-**What it can detect.** Written in below once each stock's own volatility is measured, without running the trade.
+**What it can detect.** Half SQM, half Albemarle against SPY moved by 10.6% in a typical month (standard deviation, 142 months). The test would only catch a real edge four times in five if it earned about 2.2% a month. Anything smaller will probably come out as "can't tell". This was measured from the stocks alone, without running the trade.
 
 ## Extra checks, all reported whatever they show
 
