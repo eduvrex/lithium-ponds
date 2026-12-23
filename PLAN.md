@@ -53,6 +53,8 @@ Export growth is regressed on pond growth and the usual guess.
 
 **How sure it is.** The windows overlap, so the test has far fewer separate observations than months. Ordinary errors would look far too precise. Instead the pond series is slid along the calendar by every possible amount of at least 12 months, wrapping around at the end. The result has to beat at least 95% of those shifted versions. The 90% range is the result minus the 95th and 5th percentiles of the shifted versions, after centering them on zero.
 
+**What it can detect.** There are 206 months to test, March 2007 to April 2024. Slid versions of the pond series alone show that a slope has to reach about 0.90 to beat 95% of them. A real effect would be caught four times in five only if 10% more pond area went with about 14% more exports. A one-for-one link could easily be missed. This was measured before the real alignment was looked at.
+
 **Forecast check.** From the point where 60 months of outcomes are known, a forecast with ponds is compared with one without, using only what was known at the time.
 
 | Answer | Rule |

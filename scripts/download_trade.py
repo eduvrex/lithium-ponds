@@ -9,6 +9,7 @@ def get(url):
         try:
             return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=40))
         except Exception as e:
+            if "Quota" in str(e): raise SystemExit("The UN's free quota is used up. Run this again later; it picks up where it stopped.")
             err = e; time.sleep(wait)
     print("failed", url[-90:], err)
 
@@ -24,7 +25,7 @@ def exports():
         if len(rows) == 1:
             t.loc[len(t)] = [p, rows[0]["netWgt"], rows[0]["primaryValue"]]
             t.sort_values("month").to_csv(path, index=False)
-        time.sleep(1.4)
+        time.sleep(3)
     print("export months", len(t), "without weight", int((t.kg.astype(float) <= 0).sum()), "missing", [m for m in every if m not in set(t.month)], flush=True)
 
 def stocks():
@@ -39,4 +40,5 @@ def stocks():
     print("stock days", len(t), t.index[0].date(), t.index[-1].date())
 
 if __name__ == "__main__":
-    stocks(); exports()
+    if not os.path.exists("data/stocks.csv"): stocks()   # delete the file to refresh prices
+    exports()
