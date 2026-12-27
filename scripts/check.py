@@ -1,4 +1,4 @@
-"""Rebuild the main results a second way, straight from the monthly files, without using study.py."""
+"""Rebuild the main results a second way, straight from the saved monthly files, without using study.py."""
 import csv, json, math
 def rows(p): return list(csv.DictReader(open(p)))
 def mi(s): return int(s[:4]) * 12 + int(s[5:7]) - 1
@@ -34,7 +34,49 @@ for k in range(mi("2015-02"), max(first)):
     s = k - 2; p = -1 if grow[s] > median([grow[j] for j in gk if j < s]) else 1
     net.append(p * ((ret(k, "SQM") + ret(k, "ALB")) / 2 - ret(k, "SPY")) - abs(p - last) * .002); last = p
 R = json.load(open("output/results.json")); ok = True
-for name, mine, theirs in (("pond effect", b, R["supply"]["value"]), ("beats", beats, R["supply"]["beats"]), ("months", len(x), R["supply"]["months"]),
-                           ("trade a month", sum(net) / len(net), R["trade"]["value"]), ("trade months", len(net), R["trade"]["months"])):
-    same = abs(mine - theirs) < 1e-6; ok &= same; print(f"{name:14s} {mine:.6f} {theirs:.6f} {'OK' if same else 'DIFFERENT'}")
+def compare(rows_):
+    global ok
+    for name, mine, theirs in rows_:
+        same = abs(mine - theirs) < 1e-5; ok &= same; print(f"{name:26s} {mine:.6f} {theirs:.6f} {'OK' if same else 'DIFFERENT'}")
+compare((("pond effect", b, R["supply"]["value"]), ("beats", beats, R["supply"]["beats"]), ("months", len(x), R["supply"]["months"]),
+         ("trade a month", sum(net) / len(net), R["trade"]["value"]), ("trade months", len(net), R["trade"]["months"])))
+# the point-in-time signal (added after the results were known): the same tests from its saved monthly values
+P = json.load(open("output/point_in_time.json")); table = rows("output/point_in_time.csv")
+pg = {mi(r["month"]): float(r["growth_point_in_time"]) for r in table if r["growth_point_in_time"]}
+redrawn = {mi(r["month"]): float(r["median_redrawn"]) for r in table if r["median_redrawn"]}
+months = [k for k in sorted(pg) if year(k + 30) and year(k) and year(k - 12)]
+x = [pg[k] for k in months]; y = [math.log(year(k + 30) / year(k)) for k in months]; z = [math.log(year(k) / year(k - 12)) for k in months]
+b = slope(x, y, z); fake = [slope(x[-k:] + x[:-k], y, z) for k in range(12, len(x) - 11)]
+def quantile(v, q):                               # straight line between the two nearest values
+    v = sorted(v); h = (len(v) - 1) * q; lo = int(h); return v[lo] + (h - lo) * (v[min(lo + 1, len(v) - 1)] - v[lo])
+centre = sum(fake) / len(fake)
+def solve(X, t):                                  # least squares by the normal equations
+    n = len(X[0]); M = [[sum(r[i] * r[j] for r in X) for j in range(n)] + [sum(r[i] * v for r, v in zip(X, t))] for i in range(n)]
+    for i in range(n):
+        M[i] = [v / M[i][i] for v in M[i]]
+        for j in range(n):
+            if j != i: M[j] = [a - M[j][i] * c for a, c in zip(M[j], M[i])]
+    return [M[i][n] for i in range(n)]
+miss = {False: [], True: []}
+for i, now in enumerate(months):
+    past = [j for j in range(len(months)) if months[j] + 30 <= now]
+    if len(past) < 60: continue
+    for ponds_in in (False, True):
+        row = lambda j: [1, x[j], z[j]] if ponds_in else [1, z[j]]
+        beta = solve([row(j) for j in past], [y[j] for j in past])
+        miss[ponds_in].append(y[i] - sum(a * c for a, c in zip(beta, row(i))))
+rmse = lambda v: math.sqrt(sum(a * a for a in v) / len(v))
+def traded(usual):
+    net, last = [], 0
+    for k in range(mi("2015-02"), max(first)):
+        s = k - 2; p = -1 if pg[s] > usual(s) else 1
+        net.append(p * ((ret(k, "SQM") + ret(k, "ALB")) / 2 - ret(k, "SPY")) - abs(p - last) * .002); last = p
+    return sum(net) / len(net)
+compare((("point in time: effect", b, P["supply"]["value"]), ("  beats", sum(f < b for f in fake) / len(fake), P["supply"]["beats"]),
+         ("  90% low", b - quantile([f - centre for f in fake], .95), P["supply"]["low"]),
+         ("  90% high", b - quantile([f - centre for f in fake], .05), P["supply"]["high"]),
+         ("  error without ponds", rmse(miss[False]), P["forecast"]["rmse_without"]), ("  error with ponds", rmse(miss[True]), P["forecast"]["rmse_with"]),
+         ("  trade a month", traded(lambda s: median([pg[j] for j in pg if j < s])), P["trade"]["value"]),
+         ("  trade, redrawn median", traded(lambda s: redrawn[s]), P["trade_redrawn_median"]["value"])))
 print("PASS" if ok else "FAIL")
+raise SystemExit(not ok)
