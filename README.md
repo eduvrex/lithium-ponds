@@ -87,7 +87,11 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-The monthly pond, export and stock tables are saved in `data/`, so the results rebuild in seconds:
+The monthly pond and export tables are saved in `data/`. Stock prices come from Yahoo Finance and aren't included here, so download them first. After that the results rebuild in seconds:
+
+```bash
+.venv/bin/python scripts/download_trade.py
+```
 
 ```bash
 .venv/bin/python scripts/study.py
@@ -136,7 +140,7 @@ To rebuild the tables from the original sources, run these first. The images tak
 |---|---|---|
 | Landsat 5, 7, 8 and 9 (U.S. Geological Survey), through [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/) | Pond area and photos | Measured by the scripts |
 | [UN Comtrade](https://comtradeplus.un.org/), HS 2836.91, Chile to the world | Exports | Downloaded |
-| Yahoo Finance | Stock prices | Downloaded |
+| Yahoo Finance | Stock prices | Downloaded, not included here |
 | [SQM technical report, March 2025](https://www.sec.gov/Archives/edgar/data/909037/000090903725000017/exhibit961-technicalrepo.htm) | Which ponds serve lithium, recovery projects since 2015, total pond area | Partly read; the 3,227 hectare figure came from a summary |
 | [Albemarle technical report, 2022](https://www.sec.gov/Archives/edgar/data/915913/000091591323000025/exhibit9631231202110-ka.htm) | Permitted pond area | Summary only |
 | [Albemarle 10-K, 2025](https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm) | 18 to 24 months of drying | Search excerpt |
